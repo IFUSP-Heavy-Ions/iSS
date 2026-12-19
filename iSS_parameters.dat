@@ -153,6 +153,10 @@ number_of_particles_needed = 100000      # number of hadrons to sample
 number_of_repeated_sampling = 10       # How many times should the sampling be
                                        # repeated.
 maximum_sampling_events = 10000
+sampling_count_from_equilibrium_yield = 0  # 1: count the thermal pi^+ of the
+                                       # equilibrium distribution when
+                                       # sample_upto_desired_particle_number = 1
+                                       # (0: the yield with delta f)
 
 sample_pT_up_to = -1                   # Up to this value will pT be sampled;
                                        # if<0 then use the largest value in

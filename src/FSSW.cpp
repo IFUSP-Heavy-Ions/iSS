@@ -177,6 +177,13 @@ FSSW::FSSW(std::shared_ptr<RandomUtil::Random> ran_gen,
     number_of_repeated_sampling = (
             paraRdr->getVal("number_of_repeated_sampling"));
     maximumSamplingEvents_ = paraRdr->getVal("maximum_sampling_events");
+    // sample_upto_desired_particle_number counts the thermal pi^+.  With 1
+    // here it counts those of the equilibrium distribution, so that the
+    // number of samplings does not follow what delta f does to the pions
+    // (0, the default: the yield with delta f, as upstream)
+    samplingCountFromEquilibrium_ = (
+        paraRdr->getVal("sampling_count_from_equilibrium_yield", 0) != 0);
+    yieldEquilibriumOnly_ = false;
 
     flag_output_samples_into_files = (
                             paraRdr->getVal("output_samples_into_files"));
@@ -890,6 +897,9 @@ void FSSW::calculate_dN_dxtdy_for_one_particle_species(
             // by det A); the bulk part scales it by the fugacity z_Pi.
             total_N = ptb_z_[l]*N_eq;
         }
+        if (yieldEquilibriumOnly_) {
+            total_N = N_eq;
+        }
 
         dN_dxtdy_for_one_particle_species[l] = std::max(0., total_N);
     }
@@ -1048,8 +1058,15 @@ void FSSW::calculate_dN_analytic(
 
 int FSSW::compute_number_of_sampling_needed(
                                             int number_of_particles_needed) {
+    // The total is taken as 6 times the thermal pi^+.  A large bulk delta f
+    // changes that ratio by an order of magnitude (it can remove most of the
+    // thermal pions while the heavy species grow), and the event is then
+    // sampled that many times more often than asked for; the equilibrium
+    // yield does not move with it.
     double dNdy_thermal_pion = 0.;
+    yieldEquilibriumOnly_ = samplingCountFromEquilibrium_;
     calculate_dN_dxtdy_for_one_particle_species(1);  // 1 for thermal pion^+
+    yieldEquilibriumOnly_ = false;
     for (long l = 0; l < FO_length; l++) {
         dNdy_thermal_pion += dN_dxtdy_for_one_particle_species[l];
     }

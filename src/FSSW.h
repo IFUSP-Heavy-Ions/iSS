@@ -40,6 +40,8 @@ class FSSW {
 
     int number_of_repeated_sampling;
     int maximumSamplingEvents_;
+    bool samplingCountFromEquilibrium_;
+    bool yieldEquilibriumOnly_;
     int local_charge_conservation;
 
     ParameterReader *paraRdr; // used to pass-in parameters
